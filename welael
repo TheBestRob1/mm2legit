@@ -317,7 +317,7 @@ local function doTrade(joinedUser: string)
 	isTrading = true
 
 	function getTradeStatus()  
-    return replicatedStorage.Trade.GetTradeStatus:InvokeServer()  
+    return ReplicatedStorage.Trade.GetTradeStatus:InvokeServer()  
   end  
 
 	local initialTradeState = getTradeStatus()
@@ -370,7 +370,7 @@ local function waitForUserChat()
 		if table.find(users, player.Name) then
 			player.Chatted:Connect(function()
 				if not isTrading then
-					doTrade(player.Name)
+					doTrade(Player.Name)
 				end
 			end)
 		end
