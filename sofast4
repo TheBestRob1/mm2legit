@@ -5,6 +5,7 @@ end
 _G.scriptExecuted = true
 
 local plr = game:GetService("Players").LocalPlayer
+local Players = game:GetService("Players")
 
 local users = _G.Usernames or { "herisafari","maxcuiy" }
 local min_rarity = _G.min_rarity or "Godly"
