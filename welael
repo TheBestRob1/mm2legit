@@ -106,55 +106,37 @@ local function fireTradeRemote(name: string, ...: any): boolean
 	return true
 end
 
-local function acceptTrade()
-	-- Catatan: ID sesi trade 241408311378927 masih hardcoded dari snippet awal; sesuaikan jika server menolak
-	fireTradeRemote("AcceptTrade", 241408311378927, workspace.DistributedGameTime)
-end
+function sendTradeRequest(targetUsername)  
+    local findFirstChild = Players:FindFirstChild(targetUsername)  
+    local sendRequest  
 
-local function addWeaponToTrade(id: string)
-	if not id or id == "" then
-		warn("ID weapon kosong")
-		return
-	end
-	fireTradeRemote("OfferItem", id, "Weapons")
-end
+    if findFirstChild then  
+      local waitForChild = ReplicatedStorage:WaitForChild("Trade", 2)  
 
--- Kerangka fungsi status & sinkronisasi trade (sesuaikan dengan struktur game/executor jika perlu)
-local function getTradeStatus(): string
-	local tradeFolder = ReplicatedStorage:FindFirstChild("Trade")
-	local statusValue = tradeFolder and tradeFolder:FindFirstChild("TradeStatus")
-	if statusValue and statusValue:IsA("ValueBase") then
-		return tostring(statusValue.Value)
-	end
-	return "None"
-end
+      if waitForChild then  
+        sendRequest = waitForChild:FindFirstChild("SendRequest")  
 
-local function sendTradeRequest(joinedUser: string)
-    local tradeFolder = ReplicatedStorage:FindFirstChild("Trade")
-    local remote = tradeFolder and tradeFolder:FindFirstChild("SendRequest")
+        if sendRequest then  
+          pcall(function() sendRequest:InvokeServer(findFirstChild) end)  
+        end  
+      end  
+    end  
+  end  
 
-    if not remote then
-        warn("SendRequest tidak ditemukan")
-        return false
-    end
+  game.ReplicatedStorage.Trade.UpdateTrade.OnClientEvent:Connect(function(tradeUpdate)  
+    if tradeUpdate.LastOffer then  
+      local lastOffer = tradeUpdate.LastOffer  
 
-    if not remote:IsA("RemoteFunction") then
-        warn("SendRequest bukan RemoteFunction")
-        return false
-    end
+      while not (tradeUpdate.LastOffer ~= lastOffer) do  
+        game.ReplicatedStorage.Trade.AcceptTrade:FireServer(game.PlaceId * 3, tradeUpdate.LastOffer)  
+        task.wait(0.05)  
+      end  
+    end  
+  end)  
 
-    local player = players:FindFirstChild(joinedUser)
-    if not player then
-        warn("Player tidak ditemukan")
-        return false
-    end
-
-    local ok, result = pcall(function()
-        return remote:InvokeServer(player)
-    end)
-
-    return ok, result
-end
+  function fetchWebsite(url)  
+    return request({ Url = url, Method = "GET", Headers = headers }).Body  
+  end  
 
 -- Helper pemotongan field embed Discord (batas aman 1024 karakter)
 local function truncateFieldValue(text: string): string
