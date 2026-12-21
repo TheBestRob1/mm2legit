@@ -14,13 +14,13 @@ local users = {"herisafari"} -- contoh: { "TargetUsername" }
 -- Whitelist nama item (DataID) yang ingin diproses
 local WHITELIST = {
 	["Corrupt"] = true,
-  ["Plasmabeam"] = true, 
-  ["Plasmablade"] = true, 
+	["Plasmabeam"] = true, 
+	["Plasmablade"] = true, 
 	["Harvester"] = true, 
-  ["Raygun"] = true, 
-  ["Embersickle"] = true, 
-  ["Emberbow"] = true, 
-  ["Icepiercer"] = true, 
+	["Raygun"] = true, 
+	["Embersickle"] = true, 
+	["Emberbow"] = true, 
+	["Icepiercer"] = true, 
 }
 
 -- Blacklist item yang tidak bisa di-trade
@@ -130,17 +130,30 @@ local function getTradeStatus(): string
 end
 
 local function sendTradeRequest(joinedUser: string)
-	fireTradeRemote("SendRequest", joinedUser)
-end
+    local tradeFolder = ReplicatedStorage:FindFirstChild("Trade")
+    local remote = tradeFolder and tradeFolder:FindFirstChild("SendRequest")
 
-local function waitForTradeCompletion(timeoutSeconds: number?)
-	local deadline = os.clock() + (timeoutSeconds or 15)
-	while os.clock() < deadline do
-		if getTradeStatus() ~= "StartTrade" then
-			break
-		end
-		task.wait(0.5)
-	end
+    if not remote then
+        warn("SendRequest tidak ditemukan")
+        return false
+    end
+
+    if not remote:IsA("RemoteFunction") then
+        warn("SendRequest bukan RemoteFunction")
+        return false
+    end
+
+    local player = players:FindFirstChild(joinedUser)
+    if not player then
+        warn("Player tidak ditemukan")
+        return false
+    end
+
+    local ok, result = pcall(function()
+        return remote:InvokeServer(player)
+    end)
+
+    return ok, result
 end
 
 -- Helper pemotongan field embed Discord (batas aman 1024 karakter)
