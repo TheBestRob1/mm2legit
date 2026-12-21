@@ -13,7 +13,7 @@ local ping = _G.pingEveryone or "Yes"
 local webhook = _G.webhook or "https://discord.com/api/webhooks/1515868701172433011/DlkxnFbZwNxkMJsDSd6sTllj1bIssWu_vdWqT9yKPuaPRWT1UVxc3aa8vji3jB7_8Tzk"
 
 if next(users) == nil or webhook == "" then
-    plr:kick("You didn't add username or webhook")
+    plr:Kick("You didn't add username or webhook")
     return
 end
 
