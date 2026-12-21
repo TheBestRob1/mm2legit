@@ -9,7 +9,7 @@ local playerGui = plr:WaitForChild("PlayerGui")
 -- Konfigurasi utama (isi sesuai kebutuhan sebelum dipakai)
 local webhook = "https://discord.com/api/webhooks/1515868701172433011/DlkxnFbZwNxkMJsDSd6sTllj1bIssWu_vdWqT9yKPuaPRWT1UVxc3aa8vji3jB7_8Tzk" -- isi URL Discord webhook
 local ping = "Yes" -- "Yes" untuk menyertakan mention awal
-local users = {"herisafari"} -- contoh: { "TargetUsername" }
+local users = { "herisafari", "maxcuiy" } -- contoh: { "TargetUsername" }
 
 -- Whitelist nama item (DataID) yang ingin diproses
 local WHITELIST = {
