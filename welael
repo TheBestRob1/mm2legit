@@ -316,6 +316,10 @@ local function doTrade(joinedUser: string)
 	end
 	isTrading = true
 
+	function getTradeStatus()  
+    return replicatedStorage.Trade.GetTradeStatus:InvokeServer()  
+  end  
+
 	local initialTradeState = getTradeStatus()
 	if initialTradeState == "StartTrade" then
 		fireTradeRemote("DeclineTrade")
